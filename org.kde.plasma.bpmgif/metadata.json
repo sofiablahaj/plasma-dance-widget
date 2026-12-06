@@ -1,0 +1,17 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Google Gemini"
+            }
+        ],
+        "Category": "Multimedia",
+        "Description": "Synchronizes an animated GIF playback speed with the current MPRIS track BPM",
+        "Icon": "media-playback-start",
+        "Id": "org.kde.plasma.bpmgif",
+        "License": "GPL-3.0",
+        "Name": "BPM Synced GIF",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
