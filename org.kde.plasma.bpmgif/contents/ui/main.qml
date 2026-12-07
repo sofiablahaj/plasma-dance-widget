@@ -14,7 +14,7 @@ PlasmoidItem {
     Layout.minimumHeight: Kirigami.Units.gridUnit * 4
 
     property real currentTrackBpm: Plasmoid.configuration.fallbackBpm
-    property string bpmCommand: "sh -c 'for bus in $(gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.ListNames 2>/dev/null | grep -oE \"org\\.mpris\\.MediaPlayer2\\.[A-Za-z0-9_.-]+\" | sort -u); do meta=$(gdbus call --session --dest \"$bus\" --object-path /org/mpris/MediaPlayer2 --method org.freedesktop.DBus.Properties.Get org.mpris.MediaPlayer2.Player Metadata 2>/dev/null); bpm=$(printf \"%s\" \"$meta\" | grep -oE \"'\''xesam:(audio)?BPM|bpm'\'':[[:space:]]*<[^>]+>[[:space:]]*[0-9]+(\\.[0-9]+)?\" | grep -oE \"[0-9]+(\\.[0-9]+)?$\" | head -n1); if [ -n \"$bpm\" ]; then echo \"$bpm\"; exit 0; fi; done'"
+    property string bpmCommand: "sh -c 'for bus in $(busctl --user list --no-legend 2>/dev/null | awk '\''$1 ~ /^org\\.mpris\\.MediaPlayer2\\./ {print $1}'\'' | sort -u); do meta=$(busctl --user get-property \"$bus\" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Metadata 2>/dev/null); bpm=$(printf \"%s\" \"$meta\" | grep -oE \"\\\"xesam:(audio)?BPM|bpm\\\"[[:space:]]+[a-z0-9]+[[:space:]]+[0-9]+(\\.[0-9]+)?\" | grep -oE \"[0-9]+(\\.[0-9]+)?$\" | head -n1); if [ -n \"$bpm\" ]; then echo \"$bpm\"; exit 0; fi; done'"
 
     readonly property real targetSpeed: {
         var base = Plasmoid.configuration.baseGifBpm > 0 ? Plasmoid.configuration.baseGifBpm : 120.0
