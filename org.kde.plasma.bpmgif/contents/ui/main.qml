@@ -14,7 +14,7 @@ PlasmoidItem {
     Layout.minimumHeight: Kirigami.Units.gridUnit * 4
 
     property real currentTrackBpm: Plasmoid.configuration.fallbackBpm
-    property string bpmCommand: "sh -c 'for bus in $(busctl --user list --no-legend 2>/dev/null | awk '\''$1 ~ /^org\\.mpris\\.MediaPlayer2\\./ {print $1}'\'' | sort -u); do meta=$(busctl --user get-property \"$bus\" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Metadata 2>/dev/null); bpm=$(printf \"%s\" \"$meta\" | grep -oE \"\\\"xesam:(audio)?BPM|bpm\\\"[[:space:]]+[a-z0-9]+[[:space:]]+[0-9]+(\\.[0-9]+)?\" | grep -oE \"[0-9]+(\\.[0-9]+)?$\" | head -n1); if [ -n \"$bpm\" ]; then echo \"$bpm\"; exit 0; fi; done'"
+    property string bpmCommand: "sh -c 'for bus in $(busctl --user list --no-legend 2>/dev/null | awk '\''$1 ~ /^org\\.mpris\\.MediaPlayer2\\./ {print $1}'\'' | sort -u); do meta=$(busctl --user get-property \"$bus\" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Player Metadata 2>/dev/null); bpm=$(printf \"%s\\n\" \"$meta\" | grep -E \"\\\"?xesam:(audio)?BPM\\\"?|\\\"?bpm\\\"?\" -A 2 | grep -oE \"[0-9]+(\\.[0-9]+)?\" | head -n1); if [ -n \"$bpm\" ]; then echo \"$bpm\"; exit 0; fi; done'"
 
     readonly property real targetSpeed: {
         var base = Plasmoid.configuration.baseGifBpm > 0 ? Plasmoid.configuration.baseGifBpm : 120.0
@@ -36,11 +36,12 @@ PlasmoidItem {
 
         onNewData: function(sourceName, data) {
             var out = (data["stdout"] || "").trim()
+            if (out.length === 0) {
+                return
+            }
             var parsed = parseFloat(out)
             if (!isNaN(parsed) && parsed > 0) {
                 root.currentTrackBpm = parsed
-            } else {
-                root.currentTrackBpm = Plasmoid.configuration.fallbackBpm
             }
         }
     }
