@@ -55,7 +55,7 @@ PlasmoidItem {
         var trackKey = artist + " - " + title
 
         // 1. Check standard MPRIS BPM keys (supported by Strawberry, Mixxx, MPD, etc.)
-        var rawBpm = meta["xesam:audioBPM"] || meta["bpm"] || meta["audioBPM"]
+        var rawBpm = meta["xesam:audioBPM"] || meta["xesam:bpm"] || meta["bpm"] || meta["audioBPM"]
         if (rawBpm && Number(rawBpm) > 0) {
             currentTrackBpm = Number(rawBpm)
             lastTrackId = trackKey
